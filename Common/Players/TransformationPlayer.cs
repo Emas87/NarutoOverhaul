@@ -373,7 +373,7 @@ namespace NarutoOverhaul.Common.Players
 		}
 
 		// Without sync, ActiveFormIndex/EightGatesLevel only exist on the owning client - the
-		// SageModeDrawLayer aura (which reads ActiveFormIndex off the *drawn* player, not just the
+		// TransformationAuraDrawLayer aura (which reads ActiveFormIndex off the *drawn* player, not just the
 		// local one) never shows for anyone else, and other players can't tell someone's mid-Eight-
 		// Gates. Both are small, rarely-changing ints, so the standard diff-on-tick
 		// SendClientChanges pattern (cheap here, unlike a constantly-regenerating float) is a good fit.

@@ -43,11 +43,12 @@
 - Byakugan, Sage Mode, Six Paths Sage Mode, Tailed Beast Mode, Curse Mark, Eight Gates,
   Sharingan Focus buff - all validated in-game 2026-08-11
 
-NOTE: all 8 forms still share one flat translucent orange square placeholder above the head
-(`Common/PlayerDrawLayers/SageModeDrawLayer.cs`) instead of real per-form animated art - explicitly
-deferred until behavior across all forms is solid first (now confirmed solid). Kamui Phase also
-still visually clips into/behind solid tiles while phasing (cosmetic only, deferred alongside the
-aura art). Real per-form art is now the only remaining item for this class.
+NOTE (2026-11-16): each form now has its own animated aura (`Content/PlayerAuras/`, drawn by
+`Common/PlayerDrawLayers/TransformationAuraDrawLayer.cs`) replacing the shared orange placeholder
+square, and the Chakra/Stamina bars have real frame + fill art. **Needs an in-game look** - aura
+size/anchor/opacity for all 8 forms, bar alignment, and the buff icon now shown next to the
+active-form label. Kamui Phase still visually clips into/behind solid tiles while phasing
+(cosmetic only, still deferred).
 
 **World / tiles (partial - see Testing now for the rest)**
 - Hiraishin Seal tile - now placed by throwing a Minato Kunai (`MinatoKunaiItem`/

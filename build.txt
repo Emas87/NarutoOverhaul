@@ -5,4 +5,4 @@ side = Both
 modReferences =
 sortAfter =
 sortBefore =
-buildIgnore = tools/*,*.md
+buildIgnore = tools/*,*.md,graphify-out/*,.bug-reports/*,.claude/*

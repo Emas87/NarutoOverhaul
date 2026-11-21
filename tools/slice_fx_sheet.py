@@ -80,6 +80,48 @@ def _center_on_canvas(frame, canvas_w, canvas_h):
 ROW_MARGIN = 10
 
 
+def _key_only(cell, bg_name, bg_rgb):
+    cell = cell.convert("RGBA")
+    px = cell.load()
+    w, h = cell.size
+    for y in range(h):
+        for x in range(w):
+            if _is_background(px[x, y], bg_name, bg_rgb):
+                px[x, y] = (0, 0, 0, 0)
+    return cell
+
+
+def slice_sheet_uniform(sheet_path, rows, frame_w, frame_h, bg_name, bg_rgb, row_margin=ROW_MARGIN):
+    # For looping effects (auras, idle glows): the default per-frame trim + rescale gives every
+    # frame its own scale and center, so a loop whose flames grow taller in one frame gets that
+    # frame shrunk to fit - the whole effect visibly pulses in size and drifts. Here every row is
+    # cropped to the UNION bbox of all rows and scaled by one shared factor, so the motion drawn
+    # in the source sheet is preserved exactly.
+    sheet = Image.open(sheet_path).convert("RGBA")
+    src_row_h = sheet.height // rows
+    keyed = []
+    for i in range(rows):
+        y0 = i * src_row_h + row_margin
+        y1 = (i + 1) * src_row_h - row_margin
+        keyed.append(_key_only(sheet.crop((0, y0, sheet.width, y1)), bg_name, bg_rgb))
+    boxes = [k.getbbox() for k in keyed if k.getbbox()]
+    if not boxes:
+        raise ValueError("no non-background content found in any row")
+    union = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    uw, uh = union[2] - union[0], union[3] - union[1]
+    scale = min(frame_w / uw, frame_h / uh, 1.0)
+    out_w, out_h = max(1, int(uw * scale)), max(1, int(uh * scale))
+    frames = []
+    for k in keyed:
+        content = k.crop(union)
+        if scale < 1.0:
+            content = content.resize((out_w, out_h), Image.NEAREST)
+        canvas = Image.new("RGBA", (frame_w, frame_h), (0, 0, 0, 0))
+        canvas.paste(content, ((frame_w - content.width) // 2, (frame_h - content.height) // 2), content)
+        frames.append(canvas)
+    return frames
+
+
 def slice_sheet(sheet_path, rows, frame_w, frame_h, bg_name, bg_rgb, row_margin=ROW_MARGIN):
     sheet = Image.open(sheet_path).convert("RGBA")
     src_row_h = sheet.height // rows
@@ -110,11 +152,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--review-dir", default=None, help="Optional dir to dump per-frame crops for manual review")
     ap.add_argument("--row-margin", type=int, default=ROW_MARGIN, help="Pixels trimmed off each raw row's top/bottom before keying, to cut out divider-line JPEG-blend artifacts (see ROW_MARGIN comment)")
+    ap.add_argument("--uniform-scale", action="store_true", help="Crop all rows to one shared bbox and scale (for looping effects like auras); default re-trims and re-centers each frame independently")
     args = ap.parse_args()
 
     bg_rgb = BG_PRESETS[args.bg] if args.bg in BG_PRESETS else tuple(int(c) for c in args.bg.split(","))
+    slicer = slice_sheet_uniform if args.uniform_scale else slice_sheet
     try:
-        frames = slice_sheet(args.sheet, args.rows, args.frame_w, args.frame_h, args.bg, bg_rgb, args.row_margin)
+        frames = slicer(args.sheet, args.rows, args.frame_w, args.frame_h, args.bg, bg_rgb, args.row_margin)
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(1)

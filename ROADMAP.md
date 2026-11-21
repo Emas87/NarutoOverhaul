@@ -202,11 +202,167 @@ render or simulate them). Check these first when real playtesting starts:
 
 ---
 
-## Status: all sections addressed as of 2026-07-15
+## 5. Content expansion (planned 2026-11-16)
 
-Every item in sections 1, 2, and 3 is checked off (some via explicit, documented scope reductions
-rather than full builds - see the *Done* notes above for trophies/relics/music and the ModConfig/
-headband scope calls). Nothing in this document is still open. The real remaining work is entirely
-in section 4: an actual human playtest (ideally multiplayer, given how much of this pass was
-netcode) to work through the checklist above and iterate on anything that doesn't hold up once
-someone can actually see and play it.
+New backlog of anime content, written after sections 1-3 were finished. Covers four areas: enemies
+and bosses, jutsu and weapons, new systems, world and companions. **Phases are ordered cheapest art
+first**, because sprite generation through the Gemini pipeline is the slow part of every batch -
+content that reuses existing sprites, bursts and projectiles ranks above content that needs new
+sheets. Nothing here is specified to implementation depth yet; detail a phase when it is picked up.
+
+Art cost labels: **icon** = one inventory icon via `tools/land_icon.sh`; **sheet** = an animated
+sprite sheet; **heavy** = a boss-scale art set.
+
+Census this was built on (2026-11-16): 7 bosses, 4 town NPCs, 16 jutsu, 8 transformations, 6
+summons, 5 throwables, 1 armor set per class, 5 vanity headbands, and **zero regular enemies**. No
+`ModBiome`, `ModMount`, `GenPass` or spawn-pool code exists anywhere yet. Bursts referenced by only
+one file, so effectively free to build on: `HealingBurst`, `WoodBurst`, `WaterBurst`, `SmokeBurst`,
+`SharinganBurst`.
+
+### Phase 1 - Jutsu pack on existing VFX (art: icons only)
+
+Each is a `ModItem` in `Content/Items/Weapons/Jutsu/` shaped like `RasenganItem`, sold by the class
+vendor behind an existing `Downed*` condition, reusing an existing burst or projectile.
+
+**Ninjutsu**
+- [ ] **Mystical Palm** - heal self/ally, `HealingBurst`. First support jutsu in the mod.
+- [ ] **Earth Style: Mud Wall** - short-lived blocking wall projectile, `EarthBurst`.
+- [ ] **Water Shark Bomb** - `WaterBurst`.
+- [ ] **Hidden Mist** - `SmokeBurst`, drops `player.aggro` while inside (same lever as `GenjutsuVeilItem`).
+- [ ] **Rasenshuriken** - Rasengan upgrade + `WindBurst`, post-Pain.
+- [ ] **Wood Style: Deep Forest** - `WoodBurst`, post-Madara.
+- [ ] **Kirin** - strike from the sky, `LightningBurst`, post-Madara.
+- [ ] **Tailed Beast Bomb** - usable only while `TailedBeastModeForm` is active.
+
+**Genjutsu**
+- [ ] **Amaterasu** - black-tinted `FireBurst`; burn that does not expire while the target is in sight.
+- [ ] **Tsukuyomi** - `SharinganBurst`, long single-target stun.
+- [ ] **Shadow Possession** - hold in place via `GenjutsuGlobalNPC`.
+- [ ] **Chibaku Tensei** - post-Kaguya capstone (Genjutsu has none today); pulls enemies to a point.
+
+**Taijutsu** (built on `TaijutsuKickItemBase<TBlast>`)
+- [ ] **Prerequisite:** `totest.md` still lists Gentle Fist / Iron Leg / Leaf Hurricane / Front Lotus
+  under "Known broken". Confirm they are fixed before adding more Taijutsu weapons.
+- [ ] **Eight Trigrams Rotation** - defensive spin, `ImpactBurst`.
+- [ ] **Night Guy** - post-Kaguya capstone (Taijutsu has none today); requires Eight Gates active.
+
+### Phase 2 - Clan / bloodline system (art: one icon per clan, or one shared scroll)
+
+One persisted `ClanPlayer` (pattern: `ClassMasteryPlayer`), chosen with a Clan Scroll granted on
+first world entry (pattern: `StarterItemPlayer.OnEnterWorld` + saved flag - not
+`ModifyStartingInventory`, which does not grant items to new characters), synced through the
+`NetMessageType` dispatcher. Each clan hooks into existing code rather than adding a new mechanic.
+
+- [ ] `ClanPlayer` + Clan Scroll + sync.
+- [ ] **Uchiha** - Sharingan dodge without the Awakening item; Genjutsu damage (`SharinganPlayer`).
+- [ ] **Hyuga** - cheaper Byakugan; Gentle Fist bonus (`TransformationForm.ActivationCost`).
+- [ ] **Uzumaki** - higher max chakra and regen (`ChakraPlayer`).
+- [ ] **Senju** - life regen; Wood Style bonus.
+- [ ] **Nara** - longer Genjutsu control duration.
+- [ ] **Akimichi** - max stamina and defense (`StaminaPlayer`).
+- [ ] **Inuzuka / Aburame** - +1 minion slot for animal summons.
+- [ ] **No clan (Rock Lee path)** - cheaper Eight Gates.
+- [ ] *Open decision:* is the clan permanent per character, or re-pickable at a cost?
+
+### Phase 3 - Regular enemies (art: one base sheet, palette-swapped)
+
+The mod's first non-boss `ModNPC`s, using `SpawnChance`. One humanoid ninja sheet recolored per
+faction keeps this near one sheet of art for four enemies.
+
+- [ ] **Rogue Ninja** - surface night. Throws kunai; needs a hostile variant, since
+  `KunaiProjectile` is friendly-only.
+- [ ] **Mist Hunter-nin** - snow biome. Reuses `SenbonProjectile` (already hostile).
+- [ ] **Sound Ninja** - after Shukaku.
+- [ ] **Rain Ninja** - Hardmode, during rain.
+- [ ] **Giant Snake** - jungle; reuses the Manda minion sheet.
+- [ ] **White Zetsu** - Hardmode, after Pain. Needs its own sheet.
+- [ ] **Reanimated Shinobi** - Hardmode night, after Madara. Recolor.
+- [ ] **Chakra Thread** - one new common material dropped by these, so crafting stops depending
+  only on boss drops.
+
+Reuse wins that fit this phase (no new sheets):
+- [ ] **Edo Tensei summon scroll** - minion versions of already-defeated bosses, using scaled-down
+  boss sprites on `AnimalMinionProjectile`.
+- [ ] **Akamaru and Pakkun pets** - reuse the hound minion sheets.
+
+### Phase 4 - Events, missions and ranks (art: none beyond Phase 3)
+
+- [ ] **Invasion framework** - tModLoader has no built-in mod invasion, so this is a custom
+  `ModSystem` with its own wave logic and progress bar.
+- [ ] **Konoha Crush** - Sound Ninja waves, after Shukaku.
+- [ ] **Akatsuki Raid** - after Kakuzu.
+- [ ] **Fourth Great Ninja War** - White Zetsu + Reanimated Shinobi, after Madara.
+- [ ] **Mission board** - D-to-S rank kill/fetch missions from Kakashi or Tenten, paying coins and
+  scrolls.
+- [ ] **Ninja rank** - Genin to Kage title derived from the existing `StoryProgressSystem` flags.
+
+### Phase 5 - Signature weapons from existing bosses (art: icon + one swing/projectile each)
+
+No new bosses needed; these go into existing boss loot and bags (`BossBagItem` subclasses).
+
+- [ ] *Open decision first:* swords scale with Taijutsu/stamina (recommended - no new class to
+  balance, and Taijutsu has the thinnest weapon list) versus a fourth weapon damage class.
+- [ ] **Kusanagi** - Orochimaru.
+- [ ] **Kubikiribocho** - Haku's bag for now; moves to Zabuza if Phase 7 adds him.
+- [ ] **Gunbai** - Madara.
+- [ ] **Bone Sword** - Kaguya, `BoneBurst`.
+- [ ] **Temari's Fan** - Shukaku, `WindBurst`.
+- [ ] **Chakra Blades** - shop item.
+- Samehada (drains enemy chakra into the player's bar) waits for Kisame in Phase 7.
+
+### Phase 6 - World structures from vanilla tiles (art: none)
+
+`ModSystem.ModifyWorldGenTasks` + a `GenPass`, built only from vanilla blocks so no tile art is
+needed. Caveat: structures only appear in newly generated worlds.
+
+- [ ] **Training Ground** - surface, starter loot chest.
+- [ ] **Akatsuki Hideout** - underground, Hardmode-relevant loot.
+- [ ] **Valley of the End** - two statues over a waterfall.
+- [ ] **Orochimaru's Lair** - jungle underground.
+
+### Phase 7 - New bosses, one at a time (art: heavy each)
+
+Each needs a boss sheet, head icon, projectile, summon item (`BossSummonItem`), bag
+(`BossBagItem`), material and a story flag. `StoryProgressSystem` already writes two `BitsByte`
+with 9 spare bits, so all of these fit the existing wire format. Ordered by how much each adds per
+sprite:
+
+- [ ] **Zabuza** - pre-Hardmode, before Haku; takes over the Kubikiribocho drop.
+- [ ] **Deidara** - early Hardmode flying boss; reuses `PaperBombProjectile` explosions.
+- [ ] **Sasori** - puppet adds; unlocks puppet summons.
+- [ ] **Kisame** - water arena; drops Samehada.
+- [ ] **Obito** - between Pain and Madara; uses the phasing already built for `KamuiPhaseForm`.
+- [ ] **Hidan** - joins the Kakuzu fight as a duo phase rather than a separate boss.
+- [ ] **Ten-Tails** - between Madara and Kaguya.
+- [ ] **Kurama** - optional superboss; variant of `TailedBeastBoss`.
+
+### Phase 8 - Art-heavy extras (last)
+
+- [ ] **Second armor tier** per class, post-Madara (use the `armor-body-sprite`,
+  `armor-head-sprite` and `armor-legs-sprite` skills).
+- [ ] **Vanity sets** - Akatsuki cloak, ANBU, flak jacket, Hokage robe.
+- [ ] **Town NPCs** - Tsunade (healer + medical items), Jiraiya (summon scrolls, Sage Mode),
+  Teuchi (takes over ramen from Tenten).
+- [ ] **Mounts** - Gamabunta, clay bird, Kurama (the mod's first `ModMount`).
+- [ ] **Custom biomes** - Forest of Death, Mount Myoboku. Needs tiles and backgrounds; the most
+  expensive item in this section.
+
+### Competing art debt (not new content, same pipeline)
+
+Weigh these against Phase 7-8 art before starting either:
+
+- ~~Per-form transformation aura art~~ and ~~Chakra/Stamina bar art~~ - filled 2026-11-16, pending
+  an in-game look (`ART_NEEDED.md`). A full per-body-frame overlay per form is still optional.
+- Walk cycles for Guy Sensei / Itachi / Tenten read as weak (`totest.md`).
+- Trophies, relics and boss music, descoped in section 2.
+
+---
+
+## Status
+
+Sections 1-3 were all addressed as of 2026-07-15 (some via explicit, documented scope reductions -
+see the *Done* notes above for trophies/relics/music and the ModConfig/headband scope calls).
+Section 4 remains the playtest checklist; `totest.md` tracks what has since been validated in-game.
+
+**Open work is section 5**, added 2026-11-16: every item there is unstarted. Start at Phase 1 and
+work down unless a later phase is deliberately pulled forward.

@@ -1,5 +1,22 @@
 # Pixel art needed: 3 assets, 8 form variants
 
+> **STATUS 2026-11-16: all filled, pending an in-game look.**
+> - **Auras:** 8 animated sheets in `Content/PlayerAuras/<Form>Aura.png` (4 frames of 96x108,
+>   hollow envelope), drawn behind the player by `Common/PlayerDrawLayers/TransformationAuraDrawLayer.cs`
+>   (replaces `SageModeDrawLayer.cs`). This is the "option 2" scope below - an aura anchored to the
+>   player, not a per-body-frame overlay. Generated in the Gemini web UI with the
+>   `vfx-blast-sprite` prompt template (4 rows, green key) and sliced with `tools/slice_fx_sheet.py
+>   --rows 4 --frame-w 96 --frame-h 108 --uniform-scale`, then a green-fringe despill pass.
+>   `--uniform-scale` (added 2026-11-21) crops every frame to one shared bbox and scale; without
+>   it the slicer re-fits each frame separately and a looping aura visibly pulses in size.
+> - **Bars:** `Content/UI/{Chakra,Stamina}BarFrame.png` (150x20) + `...BarFill.png` (144x14), drawn
+>   procedurally with Pillow rather than generated (crisper at this size).
+> - **Active-form indicator:** now shows the active form's existing buff icon next to its name -
+>   no new art.
+> - Not yet seen in a real client: the headless smoke test does not render. Check aura
+>   size/anchor/opacity and bar alignment on first launch.
+> - Still open: upgrading any form to a full per-body-frame overlay (option 1 below).
+
 Every item, armor set, NPC, and projectile in the mod already has finished art.
 What's left is player-overlay and UI art that currently renders as flat
 placeholder rectangles in code. This is the complete list — nothing else in
