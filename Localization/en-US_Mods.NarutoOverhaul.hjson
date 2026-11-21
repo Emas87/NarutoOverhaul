@@ -303,6 +303,61 @@ Items: {
 		Tooltip: Suiton - summons a serpentine dragon of water to crash into the enemy
 	}
 
+	MysticalPalmItem: {
+		DisplayName: Mystical Palm Technique
+		Tooltip:
+			'''
+			Medical ninjutsu - channels chakra into your own wounds
+			Heals 40 life
+			'''
+	}
+
+	HiddenMistItem: {
+		DisplayName: Hidden Mist Jutsu
+		Tooltip:
+			'''
+			Blankets the area in a thick mist for 8 seconds
+			Enemies struggle to target you while you stand inside it, and lesser foes in it are confused
+			'''
+	}
+
+	MudWallItem: {
+		DisplayName: Earth Style - Mud Wall
+		Tooltip:
+			'''
+			Doton - raises a wall of mud in front of you for 4 seconds
+			The wall destroys enemy projectiles that strike it
+			'''
+	}
+
+	WaterSharkBombItem: {
+		DisplayName: Water Shark Bomb Jutsu
+		Tooltip: Suiton - launches a homing water shark that bursts on impact, splashing nearby enemies
+	}
+
+	RasenshurikenItem: {
+		DisplayName: Rasenshuriken
+		Tooltip:
+			'''
+			Futon - hurls a Rasengan wrapped in wind blades
+			Detonates on impact into a sphere that shreds everything inside it
+			'''
+	}
+
+	DeepForestItem: {
+		DisplayName: Wood Style - Deep Forest Emergence
+		Tooltip: Mokuton - a line of living-wood spikes bursts out of the ground ahead of you
+	}
+
+	KirinItem: {
+		DisplayName: Kirin
+		Tooltip:
+			'''
+			Calls a colossal bolt of lightning down on the cursor's position
+			Strikes after a short delay
+			'''
+	}
+
 	HakuSummonItem: {
 		DisplayName: Ice Mirror Shard Charm
 		Tooltip: Summons Haku - only usable on the Beach
@@ -835,6 +890,13 @@ NPCs: {
 
 Projectiles: {
 	RasenganProjectile.DisplayName: Rasengan
+	MudWallProjectile.DisplayName: Mud Wall
+	DeepForestProjectile.DisplayName: Deep Forest Emergence
+	DeepForestSpikeProjectile.DisplayName: Wood Spike
+	WaterSharkBombProjectile.DisplayName: Water Shark
+	RasenshurikenProjectile.DisplayName: Rasenshuriken
+	KirinProjectile.DisplayName: Kirin
+	HiddenMistProjectile.DisplayName: Hidden Mist
 	KunaiProjectile.DisplayName: Kunai
 	SenbonProjectile.DisplayName: Senbon
 	SnakeProjectile.DisplayName: Snake

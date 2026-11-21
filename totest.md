@@ -157,5 +157,18 @@ health bar/minimap icon was missing entirely before).
 
 ## Testing now
 
-Nothing queued - everything above is either Done or in Known broken. Next work is fixing the
-Taijutsu weapons bug (see Known broken) so they can move into this section.
+**Phase 1 Ninjutsu jutsu (added 2026-11-21, never played)** - all sold by Kakashi. Spawn the
+gating bosses' flags or use a progressed save.
+- [ ] Mystical Palm (after Haku) - heals 40, only usable when hurt
+- [ ] Hidden Mist (after Haku) - 8s mist bank; enemies should lose track of you inside it, lesser
+  enemies inside get confused
+- [ ] Earth Style: Mud Wall (after Shukaku) - wall of mud tiles rises in front of you, eats enemy
+  projectiles for 4s. Check it sits on the ground on slopes/platforms
+- [ ] Water Shark Bomb (after Orochimaru) - homing shark (Water Dragon sprite at 55% scale), splash on impact
+- [ ] Rasenshuriken (after Pain) - thrown, detonates into a 200px wind sphere that multi-hits
+- [ ] Wood Style: Deep Forest Emergence (after Madara) - 9 living-wood spikes march forward along the ground
+- [ ] Kirin (after Madara) - lightning column strikes the cursor spot after ~0.7s
+- [ ] Icons are interim placeholders built from existing sprites - judge gameplay, not icon art
+
+Also still pending: the Taijutsu weapons in Known broken (may already be fixed by the Sept
+bug-fix commits - unconfirmed), and a first look at the transformation auras/bars (see above).

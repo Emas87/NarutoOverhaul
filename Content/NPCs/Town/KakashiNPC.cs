@@ -176,20 +176,30 @@ namespace NarutoOverhaul.Content.NPCs.Town
 
 		public override void AddShops()
 		{
+			var downedHaku = new Condition("NarutoOverhaul.DownedHaku", () => StoryProgressSystem.DownedHaku);
+			var downedShukaku = new Condition("NarutoOverhaul.DownedShukaku", () => StoryProgressSystem.DownedShukaku);
 			var downedOrochimaru = new Condition("NarutoOverhaul.DownedOrochimaru", () => StoryProgressSystem.DownedOrochimaru);
 			var downedKakuzu = new Condition("NarutoOverhaul.DownedKakuzu", () => StoryProgressSystem.DownedKakuzu);
 			var downedPain = new Condition("NarutoOverhaul.DownedPain", () => StoryProgressSystem.DownedPain);
+			var downedMadara = new Condition("NarutoOverhaul.DownedMadara", () => StoryProgressSystem.DownedMadara);
 			var downedKaguya = new Condition("NarutoOverhaul.DownedKaguya", () => StoryProgressSystem.DownedKaguya);
 
 			new NPCShop(Type, "Shop")
 				.Add(ModContent.ItemType<ShadowCloneItem>())
+				.Add(ModContent.ItemType<MysticalPalmItem>(), downedHaku)
+				.Add(ModContent.ItemType<HiddenMistItem>(), downedHaku)
+				.Add(ModContent.ItemType<MudWallItem>(), downedShukaku)
 				.Add(ModContent.ItemType<RasenganItem>(), downedOrochimaru)
+				.Add(ModContent.ItemType<WaterSharkBombItem>(), downedOrochimaru)
 				.Add(ModContent.ItemType<FireballItem>(), downedKakuzu)
 				.Add(ModContent.ItemType<GreatBreakthroughItem>(), downedKakuzu)
 				.Add(ModContent.ItemType<WaterDragonItem>(), downedKakuzu)
 				.Add(ModContent.ItemType<ChakraPaperItem>(), downedKakuzu)
 				.Add(ModContent.ItemType<NinjutsuFocusSealItem>(), downedKakuzu)
 				.Add(ModContent.ItemType<ChidoriItem>(), downedPain)
+				.Add(ModContent.ItemType<RasenshurikenItem>(), downedPain)
+				.Add(ModContent.ItemType<DeepForestItem>(), downedMadara)
+				.Add(ModContent.ItemType<KirinItem>(), downedMadara)
 				.Add(ModContent.ItemType<AllKillingAshBonesItem>(), downedKaguya)
 				.Add(ModContent.ItemType<NinjutsuHelmetItem>(), downedKakuzu)
 				.Add(ModContent.ItemType<NinjutsuBodyItem>(), downedKakuzu)

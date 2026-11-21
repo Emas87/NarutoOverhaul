@@ -224,14 +224,16 @@ one file, so effectively free to build on: `HealingBurst`, `WoodBurst`, `WaterBu
 Each is a `ModItem` in `Content/Items/Weapons/Jutsu/` shaped like `RasenganItem`, sold by the class
 vendor behind an existing `Downed*` condition, reusing an existing burst or projectile.
 
-**Ninjutsu**
-- [ ] **Mystical Palm** - heal self/ally, `HealingBurst`. First support jutsu in the mod.
-- [ ] **Earth Style: Mud Wall** - short-lived blocking wall projectile, `EarthBurst`.
-- [ ] **Water Shark Bomb** - `WaterBurst`.
-- [ ] **Hidden Mist** - `SmokeBurst`, drops `player.aggro` while inside (same lever as `GenjutsuVeilItem`).
-- [ ] **Rasenshuriken** - Rasengan upgrade + `WindBurst`, post-Pain.
-- [ ] **Wood Style: Deep Forest** - `WoodBurst`, post-Madara.
-- [ ] **Kirin** - strike from the sky, `LightningBurst`, post-Madara.
+**Ninjutsu** - *7 of 8 built 2026-11-21 (all except Tailed Beast Bomb), sold by Kakashi. Build +
+smoke test pass; not yet played. Icons are interim (composed from existing sprites by
+`tools/make_interim_jutsu_icons.py` while no image generator was reachable) - regenerate with Gemini.*
+- [x] **Mystical Palm** - heal self/ally, `HealingBurst`. First support jutsu in the mod.
+- [x] **Earth Style: Mud Wall** - short-lived blocking wall projectile, `EarthBurst`.
+- [x] **Water Shark Bomb** - `WaterBurst`.
+- [x] **Hidden Mist** - `SmokeBurst`, drops `player.aggro` while inside (same lever as `GenjutsuVeilItem`).
+- [x] **Rasenshuriken** - Rasengan upgrade + `WindBurst`, post-Pain.
+- [x] **Wood Style: Deep Forest** - `WoodBurst`, post-Madara.
+- [x] **Kirin** - strike from the sky, `LightningBurst`, post-Madara.
 - [ ] **Tailed Beast Bomb** - usable only while `TailedBeastModeForm` is active.
 
 **Genjutsu**
