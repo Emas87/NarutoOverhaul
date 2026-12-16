@@ -63,6 +63,7 @@ namespace NarutoOverhaul.Common.GlobalNPCs
 				(controller.controlDown ? 1 : 0) - (controller.controlUp ? 1 : 0));
 
 			Vector2 desiredVelocity = direction.SafeNormalize(Vector2.Zero) * PuppetSpeed;
+			ApplyGravity(npc, ref desiredVelocity);
 			npc.velocity = Collision.TileCollision(npc.position, desiredVelocity, npc.width, npc.height);
 			npc.position += npc.velocity;
 
@@ -74,6 +75,19 @@ namespace NarutoOverhaul.Common.GlobalNPCs
 			return false;
 		}
 
+		// A walking NPC (not noGravity) under puppet/fear control used to float wherever the
+		// controller steered it, since the vertical component came only from input/flee direction.
+		// Give it gravity instead, accumulated from last tick's velocity (Collision.TileCollision
+		// zeroes it again on landing); flying NPCs keep full 2D control.
+		private static void ApplyGravity(NPC npc, ref Vector2 desiredVelocity)
+		{
+			if (npc.noGravity)
+			{
+				return;
+			}
+			desiredVelocity.Y = System.Math.Min(npc.velocity.Y + npc.gravity, npc.maxFallSpeed);
+		}
+
 		private bool FleeMovement(NPC npc)
 		{
 			if (ControllingPlayerIndex < 0 || !Main.player[ControllingPlayerIndex].active || Main.player[ControllingPlayerIndex].dead)
@@ -83,6 +97,7 @@ namespace NarutoOverhaul.Common.GlobalNPCs
 
 			Vector2 away = (npc.Center - Main.player[ControllingPlayerIndex].Center).SafeNormalize(Vector2.UnitX);
 			Vector2 desiredVelocity = away * FleeSpeed;
+			ApplyGravity(npc, ref desiredVelocity);
 			npc.velocity = Collision.TileCollision(npc.position, desiredVelocity, npc.width, npc.height);
 			npc.position += npc.velocity;
 			npc.spriteDirection = npc.velocity.X > 0 ? 1 : -1;

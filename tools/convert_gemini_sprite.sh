@@ -52,13 +52,13 @@ tmp2=$(mktemp --suffix=.png)
 tmp3=$(mktemp --suffix=.png)
 trap 'rm -f "$tmp1" "$tmp2" "$tmp3"' EXIT
 
-img_width=$(identify -format "%w" "$input")
-img_height=$(identify -format "%h" "$input")
+img_width=$(identify -format "%w" -- "$input")
+img_height=$(identify -format "%h" -- "$input")
 corner_x=$((img_width * 82 / 100))
 corner_y=$((img_height * 70 / 100))
 
 # 1. Key out the baked-in gray background -> real transparency.
-convert "$input" -fuzz "$fuzz" -transparent "$bg_color" "$tmp1"
+convert -- "$input" -fuzz "$fuzz" -transparent "$bg_color" "$tmp1"
 
 # 2. Blank the watermark corner too (it's opaque, not gray, so the color-key above won't catch it).
 # NOTE: "-channel A -fill black -draw rectangle ... +channel" looks like it should zero the alpha
@@ -67,7 +67,7 @@ convert "$input" -fuzz "$fuzz" -transparent "$bg_color" "$tmp1"
 # IM7-correct way to force alpha to 0 in a sub-rectangle regardless of what's under it.
 corner_w=$((img_width - corner_x))
 corner_h=$((img_height - corner_y))
-convert "$tmp1" -channel A -region "${corner_w}x${corner_h}+${corner_x}+${corner_y}" -evaluate set 0 +region +channel "$tmp2"
+convert -- "$tmp1" -channel A -region "${corner_w}x${corner_h}+${corner_x}+${corner_y}" -evaluate set 0 +region +channel "$tmp2"
 
 # 3. Crop to the actual subject (manual crop if given, otherwise auto-trim), then nearest-neighbor
 # resize into the exact target canvas. Tried switching this to -filter box (proper averaging
@@ -82,11 +82,11 @@ convert "$tmp1" -channel A -region "${corner_w}x${corner_h}+${corner_x}+${corner
 # fuzz to 18 instead (see top-of-file comment). With clean background, point sampling is genuinely
 # crisper for this flat-color pixel-art style, so it stays.
 if [ -n "$crop" ]; then
-	convert "$tmp2" -crop "$crop" +repage -filter point -resize "${width}x${height}" \
+	convert -- "$tmp2" -crop "$crop" +repage -filter point -resize "${width}x${height}" \
 		-background none -gravity center -extent "${width}x${height}" \
 		"$tmp3"
 else
-	convert "$tmp2" -trim +repage -filter point -resize "${width}x${height}" \
+	convert -- "$tmp2" -trim +repage -filter point -resize "${width}x${height}" \
 		-background none -gravity center -extent "${width}x${height}" \
 		"$tmp3"
 fi
@@ -104,7 +104,7 @@ elif [ "$bg_r" -gt "$bg_g" ] && [ "$bg_b" -gt "$bg_g" ]; then
 else
 	spill_fx="a"
 fi
-convert "$tmp3" -channel A -fx "$spill_fx" +channel "$output"
+convert -- "$tmp3" -channel A -fx "$spill_fx" +channel "$output"
 
 echo "Wrote $output (${width}x${height})"
 echo "Verify with: convert $output -crop 4x4+0+0 txt:-  (should show alpha=0 at the edges)"

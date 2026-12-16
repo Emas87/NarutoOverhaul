@@ -14,7 +14,7 @@ namespace NarutoOverhaul.Common.Players
 	// is done - this is not meant to ship.
 	//
 	// DISABLED 2026-08-06 while testing Genjutsu - see GenjutsuTestKitPlayer instead. Re-enable
-	// (uncomment the ModPlayer base + OnEnterWorld body) when Taijutsu testing resumes.
+	// (uncomment the OnEnterWorld body) when Taijutsu testing resumes.
 	public class TaijutsuTestKitPlayer : ModPlayer
 	{
 		private static readonly int[] TaijutsuTestItemTypes =

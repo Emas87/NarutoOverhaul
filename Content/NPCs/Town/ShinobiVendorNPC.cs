@@ -25,12 +25,18 @@ namespace NarutoOverhaul.Content.NPCs.Town
 	[AutoloadHead]
 	public class ShinobiVendorNPC : ModNPC
 	{
-		// Sheet layout from the nano-banana-generated ShinobiVendorNPC.png: idle(8)/walking(8).
-		private const int IdleFrameStart = 0;
-		private const int IdleFrameCount = 8;
+		// Sheet layout from tools/generate_town_npc_sprites.py: 25 frames of 40x56 (40x1400 sheet) -
+		// breathing bob 0-5, blink 6-7, walk cycle 8-19, talk/gesture 20-24. Idle holds the single
+		// static frame 0 (vanilla town NPCs don't animate while standing; decided 2026-12-16, so
+		// blink/talk stay unused). Custom FindFrame() instead of AnimationType = NPCID.Guide since
+		// vanilla's Guide frame-slot semantics don't match this layout.
+		private const int SheetFrameCount = 25;
 
-		private const int WalkFrameStart = IdleFrameStart + IdleFrameCount;
-		private const int WalkFrameCount = 8;
+		private const int IdleFrameStart = 0;
+		private const int IdleFrameCount = 1;
+
+		private const int WalkFrameStart = 8;
+		private const int WalkFrameCount = 12;
 		private const int WalkTicksPerStep = 6;
 
 		private const int WalkStateDebounceTicks = 8;
@@ -42,7 +48,7 @@ namespace NarutoOverhaul.Content.NPCs.Town
 
 		public override void SetStaticDefaults()
 		{
-			Main.npcFrameCount[NPC.type] = IdleFrameCount + WalkFrameCount;
+			Main.npcFrameCount[NPC.type] = SheetFrameCount;
 		}
 
 		// NPC.scale only affects the drawn sprite (Entity.Hitbox uses raw width/height, not scale),

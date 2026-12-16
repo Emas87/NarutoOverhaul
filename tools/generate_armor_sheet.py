@@ -227,6 +227,9 @@ def build(args):
             frame.save(review_dir / f"col_{col:02d}.png")
         print(f"Wrote per-frame review crops to {review_dir} - check these before trusting the final sheet.")
 
+    dupes = sorted({c for c in columns if columns.count(c) > 1})
+    if dupes:
+        sys.exit(f"--columns repeats frame index(es) {dupes}; each frame needs its own column")
     frames_by_index = dict(zip(columns, frames))
     final = assemble_template(frames_by_index, template_cols, template_rows)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)

@@ -25,10 +25,10 @@ tmp=$(mktemp --suffix=.png)
 trap 'rm -f "$tmp"' EXIT
 
 # 1. Key out the background color -> transparency, then trim empty space around the subject.
-convert "$input" -fuzz "$fuzz" -transparent "$bg_color" -trim +repage "$tmp"
+convert -- "$input" -fuzz "$fuzz" -transparent "$bg_color" -trim +repage "$tmp"
 
 # 2. Nearest-neighbor resize into the exact target canvas, subject centered.
-convert "$tmp" -filter point -resize "${width}x${height}" \
+convert -- "$tmp" -filter point -resize "${width}x${height}" \
 	-background none -gravity center -extent "${width}x${height}" \
 	"$output"
 
