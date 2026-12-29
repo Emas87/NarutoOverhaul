@@ -55,6 +55,10 @@ namespace NarutoOverhaul.Common.Players
 		// There is deliberately no cancel/safety-net once this starts - reaching gate 8 is meant to be fatal.
 		private int eightGatesWindupTimer = -1;
 
+		// Sub-1 HP left over from LifeDrainPerTick, carried to the next tick. Player.statLife is an
+		// int, so truncating each tick on its own lost 0.5 HP/tick at every odd gate (1.5 per level).
+		private float lifeDrainRemainder;
+
 		public override void Load()
 		{
 			ToggleSageModeKeybind = KeybindLoader.RegisterKeybind(Mod, "Toggle Sage Mode", "OemPeriod");
@@ -256,6 +260,7 @@ namespace NarutoOverhaul.Common.Players
 				EightGatesLevel = 0;
 			}
 
+			lifeDrainRemainder = 0f;
 			ActiveFormIndex = -1;
 		}
 
@@ -270,6 +275,7 @@ namespace NarutoOverhaul.Common.Players
 
 			if (!Player.HasBuff(form.BuffType))
 			{
+				lifeDrainRemainder = 0f;
 				ActiveFormIndex = -1;
 				return;
 			}
@@ -345,7 +351,10 @@ namespace NarutoOverhaul.Common.Players
 					return;
 				}
 
-				Player.statLife = System.Math.Max(1, Player.statLife - (int)lifeDrain);
+				lifeDrainRemainder += lifeDrain;
+				int wholeLifeDrain = (int)lifeDrainRemainder;
+				lifeDrainRemainder -= wholeLifeDrain;
+				Player.statLife = System.Math.Max(1, Player.statLife - wholeLifeDrain);
 			}
 		}
 
